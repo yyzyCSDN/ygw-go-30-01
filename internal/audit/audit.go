@@ -3,7 +3,6 @@ package audit
 
 import (
 	"sort"
-	"time"
 
 	"example.com/firmware/internal/model"
 )
@@ -76,10 +75,4 @@ func (j *Journal) CountResult(result string) int {
 		}
 	}
 	return count
-}
-
-
-// preRecord writes an optimistic success entry before the state commit.
-func (j *Journal) preRecord(deviceID, from, to string, at time.Time) {
-	j.Record(model.UpgradeRecord{DeviceID: deviceID, From: from, To: to, Result: "succeeded", At: at})
 }

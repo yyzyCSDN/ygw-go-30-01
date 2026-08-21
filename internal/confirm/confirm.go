@@ -40,7 +40,9 @@ func (c *Confirmer) Heartbeat(deviceID string) error {
 }
 
 // Confirm marks a device upgrade as successful only after the delivered
-// firmware passed checksum verification, then records the audit entry.
+// firmware passed checksum verification and the new state was committed, then
+// records the audit entry. Recording after the commit keeps the journal from
+// holding a success entry for a device whose state never advanced.
 func (c *Confirmer) Confirm(deviceID, checksum string) error {
 	device, ok := c.registry.Device(deviceID)
 	if !ok {
@@ -50,13 +52,9 @@ func (c *Confirmer) Confirm(deviceID, checksum string) error {
 	if target == "" {
 		return model.ErrUnknownVersion
 	}
-	c.audit.Record(model.UpgradeRecord{
-		DeviceID: deviceID,
-		From:     device.CurrentVersion,
-		To:       target,
-		Result:   "succeeded",
-		At:       c.now(),
-	})
+	// Verify before touching state or audit: a mismatch must leave the device
+	// and the journal exactly as they were, so the rollback path records the
+	// failure instead.
 	if !c.versions.Verify(target, checksum) {
 		return model.ErrChecksumMismatch
 	}
@@ -68,6 +66,13 @@ func (c *Confirmer) Confirm(deviceID, checksum string) error {
 	device.LastConfirmed = c.now()
 	device.UpdatedAt = c.now()
 	c.registry.Update(device)
+	c.audit.Record(model.UpgradeRecord{
+		DeviceID: deviceID,
+		From:     previous,
+		To:       target,
+		Result:   "succeeded",
+		At:       c.now(),
+	})
 	return nil
 }
 

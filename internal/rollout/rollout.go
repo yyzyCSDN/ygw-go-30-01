@@ -158,20 +158,11 @@ func (o *Orchestrator) Rollouts() []*model.Rollout {
 
 // waveSize computes how many devices one wave may dispatch: a percentage of
 // the whole eligible fleet, so pauses and failures never distort the pace.
+// Every wave uses the same fleet basis; later waves must not shrink toward
+// the previous wave's local counters, or failures would compound and the
+// rollout would stall short of the full fleet.
 func (o *Orchestrator) waveSize(rollout *model.Rollout) int {
-	if len(rollout.Batches) == 0 {
-		return o.fleetWave(rollout)
-	}
-	last := rollout.Batches[len(rollout.Batches)-1]
-	basis := last.BatchSize() + last.Succeeded
-	if basis < 1 {
-		basis = 1
-	}
-	size := int(math.Ceil(float64(basis) * float64(rollout.Percent) / 100.0))
-	if size < 1 {
-		return 1
-	}
-	return size
+	return o.fleetWave(rollout)
 }
 
 // fleetWave computes the first wave from the whole eligible fleet.

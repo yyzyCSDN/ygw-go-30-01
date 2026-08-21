@@ -50,13 +50,6 @@ func (c *Confirmer) Confirm(deviceID, checksum string) error {
 	if target == "" {
 		return model.ErrUnknownVersion
 	}
-	c.audit.Record(model.UpgradeRecord{
-		DeviceID: deviceID,
-		From:     device.CurrentVersion,
-		To:       target,
-		Result:   "succeeded",
-		At:       c.now(),
-	})
 	if !c.versions.Verify(target, checksum) {
 		return model.ErrChecksumMismatch
 	}
@@ -68,6 +61,13 @@ func (c *Confirmer) Confirm(deviceID, checksum string) error {
 	device.LastConfirmed = c.now()
 	device.UpdatedAt = c.now()
 	c.registry.Update(device)
+	c.audit.Record(model.UpgradeRecord{
+		DeviceID: deviceID,
+		From:     previous,
+		To:       target,
+		Result:   "succeeded",
+		At:       c.now(),
+	})
 	return nil
 }
 

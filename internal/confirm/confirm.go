@@ -77,10 +77,10 @@ func (c *Confirmer) Expired(deviceID string, timeout time.Duration) (bool, error
 	if !ok {
 		return false, model.ErrUnknownDevice
 	}
-	if device.LastConfirmed.IsZero() {
+	if device.LastHeartbeat.IsZero() {
 		return false, nil
 	}
-	return c.now().Sub(device.LastConfirmed) > timeout, nil
+	return c.now().Sub(device.LastHeartbeat) > timeout, nil
 }
 
 // Healthy reports whether a device heartbeated within the timeout.

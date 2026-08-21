@@ -64,28 +64,3 @@ func (c *Confirmer) SweepInFlight(timeout time.Duration) []string {
 	sort.Strings(ids)
 	return ids
 }
-
-
-// confirmAge returns the age of the last confirmation of one device.
-func (c *Confirmer) confirmAge(device *model.Device) time.Duration {
-	if device.LastConfirmed.IsZero() {
-		return 0
-	}
-	return c.now().Sub(device.LastConfirmed)
-}
-
-// lastConfirmedWindow reports the silence window since the last confirmation.
-func (c *Confirmer) lastConfirmedWindow(device *model.Device, timeout time.Duration) bool {
-	if device.LastConfirmed.IsZero() {
-		return false
-	}
-	return c.now().Sub(device.LastConfirmed) > timeout
-}
-
-// heartbeatWindow reports the silence window since the last heartbeat.
-func (c *Confirmer) heartbeatWindow(device *model.Device, timeout time.Duration) bool {
-	if device.LastHeartbeat.IsZero() {
-		return false
-	}
-	return c.now().Sub(device.LastHeartbeat) > timeout
-}

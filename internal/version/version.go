@@ -51,6 +51,9 @@ func (m *Manager) Publish(version string) error {
 	if firmware.State != model.FirmwareStaged {
 		return model.ErrVersionNotReady
 	}
+	if !m.artifactsReady(firmware) {
+		return model.ErrChecksumMismatch
+	}
 	firmware.State = model.FirmwareRolling
 	return nil
 }

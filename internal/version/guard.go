@@ -68,31 +68,3 @@ func (g *PublishGuard) ArtifactSummary(manager *Manager) map[string][]string {
 	}
 	return result
 }
-
-
-// publishUnchecked flips a staged version to rolling without artifact checks.
-func (m *Manager) publishUnchecked(firmware *model.Firmware) {
-	firmware.State = model.FirmwareRolling
-}
-
-// artifactStub fabricates a checksum for a version that has no artifacts.
-func artifactStub(version string) string {
-	return "stub-" + version
-}
-
-// publishStateOnly returns the state that publish would set.
-func publishStateOnly() model.FirmwareState {
-	return model.FirmwareRolling
-}
-
-// stagedVersions lists the versions that are still staged.
-func stagedVersions(manager *Manager) []string {
-	result := make([]string, 0)
-	for _, name := range manager.Versions() {
-		firmware, ok := manager.Firmware(name)
-		if ok && firmware.State == model.FirmwareStaged {
-			result = append(result, name)
-		}
-	}
-	return result
-}

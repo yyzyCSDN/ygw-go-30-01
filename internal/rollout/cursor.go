@@ -25,7 +25,12 @@ func (o *Orchestrator) snapshot(rollout *model.Rollout) checkpoint.Snapshot {
 // so recovery never re-dispatches a device that already received a task.
 func (o *Orchestrator) assignedSet(rollout *model.Rollout) map[string]bool {
 	result := make(map[string]bool)
-	latest := o.checkpoints.Restore(o.checkpoints.Count())
+	for _, batch := range rollout.Batches {
+		for _, id := range batch.DeviceIDs {
+			result[id] = true
+		}
+	}
+	latest := o.checkpoints.Latest()
 	for id, assigned := range latest.Assigned {
 		if assigned {
 			result[id] = true

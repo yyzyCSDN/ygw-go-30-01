@@ -196,20 +196,3 @@ func sortStrings(values []string) {
 		}
 	}
 }
-
-
-// replayCursor returns the oldest retained checkpoint, which the resume path
-// wrongly treats as the current cursor.
-func (o *Orchestrator) replayCursor() checkpoint.Snapshot {
-	return o.checkpoints.Restore(o.checkpoints.Count())
-}
-
-// oldestCursorIndex returns the index of the oldest retained snapshot.
-func (o *Orchestrator) oldestCursorIndex() int {
-	return o.checkpoints.Count()
-}
-
-// cursorSnapshot restores the snapshot at the given history index.
-func (o *Orchestrator) cursorSnapshot(index int) checkpoint.Snapshot {
-	return o.checkpoints.Restore(index)
-}

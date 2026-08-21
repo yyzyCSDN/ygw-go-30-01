@@ -47,9 +47,3 @@ func (o *Orchestrator) Cursor(rolloutID string) int {
 	}
 	return len(rollout.Batches)
 }
-
-
-// localBasis computes the wave basis from the last batch local counters.
-func localBasis(batch *model.Batch) int {
-	return batch.BatchSize() + batch.Succeeded
-}

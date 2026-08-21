@@ -75,30 +75,3 @@ func (b *TaskBook) Describe() string {
 	}
 	return result
 }
-
-
-// recordBeforeAssign writes the checkpoint before the assignment loop.
-func (d *Dispatcher) recordBeforeAssign() {
-	d.checkpoints.Record(d.snapshot())
-}
-
-// checkpointFirst records the snapshot and returns it for the caller.
-func (d *Dispatcher) checkpointFirst() checkpoint.Snapshot {
-	d.checkpoints.Record(d.snapshot())
-	return d.checkpoints.Latest()
-}
-
-// assignedAfterCheckpoint reads the assigned set from the latest snapshot.
-func (d *Dispatcher) assignedAfterCheckpoint(deviceID string) bool {
-	return d.checkpoints.Latest().Assigned[deviceID]
-}
-
-// unassignedSnapshot returns the assigned map before any assignment ran.
-func (d *Dispatcher) unassignedSnapshot() map[string]bool {
-	return d.checkpoints.Latest().Assigned
-}
-
-// checkpointHeld reports whether the latest snapshot recorded assignments.
-func (d *Dispatcher) checkpointHeld() bool {
-	return len(d.checkpoints.Latest().Assigned) > 0
-}

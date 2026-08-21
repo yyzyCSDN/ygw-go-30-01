@@ -37,7 +37,6 @@ func (d *Dispatcher) Generate(deviceIDs []string, target string) ([]string, erro
 	if _, ok := d.versions.Firmware(target); !ok {
 		return nil, model.ErrUnknownVersion
 	}
-	d.checkpoints.Record(d.snapshot())
 	dispatched := make([]string, 0)
 	for _, id := range deviceIDs {
 		device, ok := d.registry.Device(id)
@@ -58,6 +57,7 @@ func (d *Dispatcher) Generate(deviceIDs []string, target string) ([]string, erro
 		dispatched = append(dispatched, id)
 	}
 	sort.Strings(dispatched)
+	d.checkpoints.Record(d.snapshot())
 	return dispatched, nil
 }
 
